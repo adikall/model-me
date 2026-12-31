@@ -1,0 +1,192 @@
+/*
+ * The approved landing page 04 stylesheet, copied line for line from the hand-off
+ * (landing-04/src/page.html), without the "Seven takes. Seven strangers." part, which the owner
+ * removed on 2026-12-25; #problem is shorter for it. The hero is arranged anew, at the owner's requests
+ * of 2026-12-25 and 2026-12-27: see .top and .open. The space between the sections is not the approved page's
+ * either: the owner asked for the same break everywhere on 2026-12-27, see "The breaks". Do not restyle the rest
+ * here: additions for the start page live in start.css.
+ */
+/*
+ * The top bar is no longer here. It was redesigned at the owner's request on 2026-12-25 and has a file of its own, bar.css,
+ * Sign in included. Its three rules: one line of type, one black button at a time, and the coloured line marks where you are.
+ */
+@font-face{font-family:"DM Sans";src:url(../../assets/fonts/DM-Sans-variable-latin.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{background:#fff;color:#000;font:420 18px/1.5 "DM Sans",system-ui,sans-serif;letter-spacing:-.015em;scroll-behavior:smooth;-webkit-font-smoothing:antialiased;scroll-padding-top:76px}
+body{overflow-x:clip}
+a{color:inherit}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+canvas{display:block;width:100%}
+:focus-visible{outline:3px solid #05f;outline-offset:3px;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding-inline:clamp(16px,3.2vw,48px)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h2{font-size:clamp(36px,5.2vw,76px);line-height:.98;letter-spacing:-.055em;font-weight:540;text-wrap:balance}
+.lead{color:#575757;max-width:46ch;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:#000;color:#fff;font-weight:560;text-decoration:none;white-space:nowrap;transition:background .16s,transform .1s}
+.btn:hover{background:#242424}.btn:active{transform:scale(.97)}
+.fine{font-size:14.5px;line-height:1.45;color:#575757}
+
+.hero{padding-top:clamp(20px,3.6vh,44px)}
+/* Changed from landing page 04 at the owner's request, 2026-12-25: the trial button follows the headline and the description
+   on their left edge. This is the narrow arrangement, up to 1040 pixels. Above that the hero is in halves, further down.
+   The headline's .45em makes room for its longest rotating word, which is wider than its fixed line. The demo's 412px
+   is what the rest of the first view takes up. */
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.top h1{padding-right:.45em}.top>p{text-wrap:pretty}
+h1{font-size:clamp(34px,6.15vw,88px);line-height:1.02;letter-spacing:-.06em;font-weight:540;white-space:nowrap}
+.roll{display:block;position:relative;height:1.18em;margin-bottom:-.16em;clip-path:inset(0 -60px 0 -8px)}
+.roll>span{position:absolute;left:0;top:0;display:block}
+.roll i{display:inline-block;font-style:normal;white-space:pre}
+.roll .in i{animation:in .62s cubic-bezier(.65,0,.2,1) both;animation-delay:calc(var(--i)*17ms)}
+.roll .out i{animation:out .62s cubic-bezier(.65,0,.2,1) both;animation-delay:calc(var(--i)*17ms)}
+@keyframes in{from{transform:translateY(120%)}}@keyframes out{to{transform:translateY(-120%)}}
+.top p{color:#242424}
+.flow{--in:calc(min(1360px,100vw) - 2*clamp(16px,3.2vw,48px));margin-top:clamp(20px,3.6vh,40px)}.flow canvas{height:max(calc(var(--in)*.36),min(calc(var(--in)*.4375),calc(100svh - 412px)))}
+.ctl{display:flex;justify-content:flex-end;padding-top:6px}
+.ctl button{min-height:44px;font-size:14.5px;color:#575757;display:inline-flex;align-items:center;gap:8px}
+.ctl button:hover{color:#000}.ctl svg{width:14px;height:14px;fill:currentColor}
+
+/* The hero in two halves, at the owner's request, 2026-12-27: on a laptop the description stood alone at the far right, the
+   button between two headlines, and the finished pieces were below the first view. Now headline, description and button are
+   one block on the left, what comes of it is on the right, and both are in the first view. The film's canvas reaches past
+   its half, behind the text and into the page's margin, so that nothing on its way in is cut off.
+   Both halves only ask for their share of the line. Where enlarged text makes the headline wider than its own, the film
+   goes under the text and takes its wide form. */
+@media(width > 1040px){
+.open{--high:clamp(540px,calc(100svh - var(--bar)),860px);--gap:clamp(32px,3.4vw,52px);display:flex;flex-wrap:wrap;column-gap:var(--gap);padding-inline:calc(max(0px,(100% - 1360px)/2) + clamp(16px,3.2vw,48px));overflow-x:clip}
+/* In a low window the block stands in the middle of what can be seen of its half. */
+.hero{flex:1 0 calc((100% - var(--gap))*1.14/2.14 - .1px);max-width:none;margin:0;padding:20px 0 calc(clamp(28px,6svh,52px) + max(0px,var(--high) - 100svh + var(--bar)));display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+.top{display:block}
+.top h1{font-size:min(4.7vw,65px)}
+.top>p{margin-top:16px;max-width:30em;font-size:20px}
+.act{margin-top:32px}
+.flow{flex:1 0 calc((100% - var(--gap))/2.14 - .1px);min-width:0;margin-top:0;position:relative;container-type:inline-size}
+.flow canvas{width:100vw;margin-left:calc(50% - 50vw)}
+.flow .ctl{max-width:none;padding-inline:0}
+@container(width < 800px){
+.flow canvas{--upright:1;width:calc(100% + 204px);height:var(--high);margin-left:-84px}
+/* On the line of the film's caption. */
+.flow .ctl{position:absolute;right:0;bottom:9px;padding:0}
+}
+}
+
+/* The breaks, at the owner's request, 2026-12-27: between every two sections the same hairline from edge to edge, as under the
+   top bar and above the footer, with the same air on both sides. --air is that one measure, and this is the only place it is
+   set. A new section gets its break from here and needs no rule of its own.
+   The line is as wide as the window, which with a scrollbar that takes room is wider than the page, so the page clips it.
+   What a link brings into view stops 76 pixels down (html, above). A section stops right under the bar instead, where its
+   line lies on the bar's own. */
+.open~section{--air:clamp(56px,11vh,120px);position:relative;padding-block:var(--air);scroll-margin-top:calc(var(--bar) - 76px)}
+.open~section::before{content:"";position:absolute;top:0;inset-inline:calc(50% - 50vw);border-top:1px solid #e0e0e0}
+main:has(>.open){overflow-x:clip}
+/* The height of a pinned scene is its timing, so its air lies outside, as margin. --own is the white it has at its top inside
+   its own box, and counts. A chosen one stops where it is pinned, whole, and its line is then behind the bar. */
+.open~.pin{padding-block:0}
+.open~.pin::before{top:calc(var(--own) - var(--air))}
+
+.stick{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden}
+.stick>.wrap{height:100%}
+.swap{display:grid}.swap>*{grid-area:1/1;opacity:0;transform:translateY(14px);transition:opacity .28s,transform .42s cubic-bezier(.2,.78,.2,1);visibility:hidden}
+.swap>.on{opacity:1;transform:none;visibility:visible}
+
+#problem{--own:20px;height:220vh;margin-top:calc(2*var(--air) - var(--own))}
+#problem .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+#problem canvas,#how canvas{height:min(100%,calc(100svh - 112px))}
+#problem p{margin-top:22px}
+
+/* Its margin begins with the 20 pixels of white at the foot of #problem. --foot is the white under its own drawing, which is
+   as high as its width allows, in the middle of what is left of the window. That is air too, so in a high window the next
+   section begins on it while the scene is still pinned. The sums are measured from the drawing,
+   and lh, a line of text, leaves more room where a reader enlarges the text. breaks.spec.ts holds them. */
+#how{--own:clamp(12px,3vh,36px);--foot:50svh - 12lh - min(16px,28vw - 324px);height:420vh;margin-block:calc(2*var(--air) - 20px - var(--own)) calc(var(--air) - max(var(--own),var(--foot)))}
+#how .wrap{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(16px,3vh,36px);padding-block:var(--own)}
+.cols{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(230px,.36fr) minmax(0,1fr);gap:clamp(28px,4.4vw,72px);min-height:0}
+#how canvas{height:100%}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,24px)}
+.steps li{color:#8a8a8a;transition:color .25s}
+.steps b{display:block;font-size:clamp(24px,2.2vw,32px);line-height:1.12;letter-spacing:-.04em;font-weight:560}
+.steps span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.78,.2,1),opacity .3s;opacity:0}
+.steps em{font-style:normal;overflow:hidden;color:#575757;max-width:32ch}
+.steps .on{color:#000}.steps .on span{grid-template-rows:1fr;opacity:1}.steps .on em{padding-top:8px}
+
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px)}
+.tools h3{font-size:clamp(24px,2.4vw,34px);line-height:1.12;letter-spacing:-.04em;font-weight:560;margin-bottom:12px;max-width:20ch}
+.tools p{color:#575757;max-width:44ch}
+
+#who h2{margin-bottom:clamp(28px,5vh,56px)}
+.pickr{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4.4vw,72px);align-items:center}
+.words{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.words button{font-size:clamp(30px,4vw,60px);line-height:1.06;letter-spacing:-.055em;font-weight:540;color:#b9b9b9;text-align:left;transition:color .25s,transform .5s cubic-bezier(.2,.78,.2,1);transform-origin:left;padding:3px 0}
+.words button:hover{color:#575757}.words button[aria-pressed=true]{color:#000;transform:translateX(0) scale(1.03)}
+#who canvas{aspect-ratio:16/9}
+#who .swap{margin-top:20px;min-height:84px}#who .swap p{max-width:52ch}
+
+.time{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}.time .lead{margin-top:22px}.time canvas{aspect-ratio:1/1}
+.say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40ch);gap:16px 48px;align-items:end;margin-bottom:clamp(20px,3vh,36px)}
+.fold canvas{aspect-ratio:16/9}
+
+.names ul{list-style:none;padding:0;margin-top:clamp(28px,5vh,56px);border-top:1px solid #e0e0e0}
+.names li{display:grid;grid-template-columns:clamp(64px,8vw,104px) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:center;border-bottom:1px solid #e0e0e0;padding-block:12px}
+/* The break closes the list, and the questions further down. */
+.names li:last-child,.open~.faq details:last-child{border-bottom:0}
+.names .ph{aspect-ratio:4/5;overflow:hidden;background:#f1f1f1}.names .ph canvas{height:100%;opacity:.16;transition:opacity .5s}
+.names .tx{position:relative;height:1.24em;overflow:hidden;font-size:clamp(25px,4.6vw,66px);letter-spacing:-.05em;font-weight:540;line-height:1.2}
+.names .tx span{position:absolute;inset:0 auto auto 0;white-space:nowrap;transition:transform .7s cubic-bezier(.65,0,.2,1)}
+.names .tx .a{color:#a3a3a3;font-weight:420}.names .tx .b{transform:translateY(110%)}
+.names .on .a{transform:translateY(-110%)}.names .on .b{transform:none}.names .on .ph canvas{opacity:1}
+
+.priv ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(32px,6vh,64px)}
+.priv li b{display:block;font-size:clamp(22px,2vw,28px);letter-spacing:-.04em;line-height:1.15;font-weight:560;margin-bottom:10px}.priv li{color:#575757}.priv li b{color:#000}
+
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(32px,6vw,96px);align-items:start}
+.price .lead{margin-top:20px}
+.plan{border-top:3px solid #000;padding-top:22px}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:#f1f1f1;border-radius:12px;padding:4px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:9px;font-weight:540;font-size:16px;color:#575757}
+.seg input:checked+span{background:#fff;color:#000}.seg input:focus-visible+span{outline:3px solid #05f}
+.amt{font-size:clamp(56px,6vw,84px);letter-spacing:-.06em;line-height:1;font-weight:540;margin:26px 0 6px;font-variant-numeric:tabular-nums}
+.amt small{font-size:20px;letter-spacing:-.02em;font-weight:420;color:#575757;margin-left:8px}
+.plan ul{padding:0;list-style:none;margin:22px 0 26px}.plan li{padding:10px 0;border-bottom:1px solid #e0e0e0}
+.plan .btn{width:100%}.plan .fine{margin-top:12px}
+
+.faq{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.faq h2{position:sticky;top:112px}
+details{border-bottom:1px solid #e0e0e0}details:first-child{border-top:1px solid #e0e0e0}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;align-items:center;padding:20px 0;font-size:clamp(20px,1.7vw,24px);line-height:1.25;letter-spacing:-.03em;font-weight:540}
+summary::-webkit-details-marker{display:none}
+summary svg{width:20px;height:20px;flex:none;stroke:#000;stroke-width:2;fill:none;transition:transform .25s}details[open] summary svg{transform:rotate(45deg)}
+details p{color:#424242;max-width:58ch;padding-bottom:22px}details p+p{margin-top:-10px}
+
+.end .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px 48px}
+.end h2{font-size:clamp(44px,8.6vw,132px);max-width:9ch}
+footer{border-top:1px solid #e0e0e0}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-block:28px;font-size:15px;color:#575757}
+footer svg{height:20px;width:auto;margin-right:auto}footer a{text-decoration:none;padding:8px 0}footer a:hover{text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:860px){
+html{font-size:17px}
+.stick{top:64px;height:calc(100svh - 64px)}
+.say,.tools,.price,.faq{grid-template-columns:minmax(0,1fr)}
+h1{font-size:min(9.35vw,64px)}
+.top>p{text-wrap:wrap}.top .btn{width:100%}
+.flow canvas{height:calc(var(--in)*1.12)}
+.priv ul{grid-template-columns:1fr}
+#problem{--own:14px}#problem .wrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:18px;padding-block:var(--own)}
+#how{--foot:100svh - 76vw - 12lh - 114px;margin-top:calc(2*var(--air) - 14px - var(--own))}
+#problem canvas{height:100%}#problem p{margin-top:12px}
+#problem h2,#how h2{font-size:clamp(33px,9vw,56px)}
+.cols{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:14px}
+.steps{display:grid}.steps li{grid-area:1/1;opacity:0;transition:opacity .25s}.steps .on{opacity:1}.steps em{max-width:none}
+.pickr{grid-template-columns:minmax(0,1fr);gap:18px}
+.words button{font-size:clamp(25px,7.4vw,44px);min-height:38px;line-height:1.1}
+#who canvas,.fold canvas{aspect-ratio:900/860}.time{grid-template-columns:minmax(0,1fr)}.time canvas{aspect-ratio:auto;height:min(480px,100vw + 8px)}
+#who .swap{margin-top:12px;min-height:80px}
+.faq h2{position:static}
+.end .btn{width:100%}.end .row>div{width:100%}
+}
+/* That drawing has a narrow and a wide form. From 599 pixels on it is the wide one, and once more the narrow one where the
+   words first stand beside it. */
+@media(599px <= width <= 860px){#how{--foot:50svh - 26vw - 6lh - 7px}}
+@media(861px <= width <= 885px){#how{--foot:min(50svh,100svh - 500px) - 12lh - 28vw + 324px}}
+@media(max-width:860px) and (max-height:760px){.words button{min-height:32px;padding:1px 0}#problem .lead{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}

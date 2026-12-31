@@ -1,0 +1,163 @@
+/*
+ * Additions to the approved stylesheet: the start page and the two small-print pages. Same type,
+ * same black and white, same hairlines.
+ */
+
+.doc{padding-block:clamp(40px,8vh,96px) clamp(56px,10vh,120px);max-width:calc(62ch + 2*clamp(16px,3.2vw,48px))}
+.doc h1{font-size:clamp(36px,5.2vw,76px);line-height:.98;letter-spacing:-.055em;font-weight:540;text-wrap:balance;white-space:normal}
+.doc h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.04em;line-height:1.15;font-weight:560;margin:40px 0 10px}
+.doc p,.doc li{color:#424242;max-width:62ch}.doc p+p{margin-top:12px}.doc .lead{margin-top:22px;color:#575757}
+.doc ul{padding-left:1.1em;display:grid;gap:8px}
+
+.start{padding-block:clamp(32px,7vh,84px) clamp(56px,10vh,120px);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.start h1{font-size:clamp(36px,5.2vw,76px);line-height:.98;letter-spacing:-.055em;font-weight:540;text-wrap:balance;white-space:normal}
+.start .lead{margin-top:22px}
+.start .preview{margin-top:22px;border-top:3px solid #000;padding-top:14px;max-width:46ch;font-weight:540}
+.start [hidden]{display:none!important}
+.panel{min-width:0}
+.steps4{list-style:none;padding:0;border-top:1px solid #e0e0e0}
+.steps4>li{border-bottom:1px solid #e0e0e0;padding:20px 0;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px}
+.steps4 .n{font-size:clamp(20px,1.7vw,24px);line-height:1.25;letter-spacing:-.03em;font-weight:540;color:#8a8a8a;font-variant-numeric:tabular-nums}
+.steps4 h2{font-size:clamp(20px,1.7vw,24px);line-height:1.25;letter-spacing:-.03em;font-weight:540;text-wrap:pretty}
+.steps4 li[data-state=todo] h2{color:#8a8a8a}
+.steps4 li[data-state=done] .n,.steps4 li[data-state=now] .n{color:#000}
+.steps4 .sum{color:#575757;margin-top:2px;overflow-wrap:anywhere}
+.steps4 .body{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.steps4 .body.flush{margin-top:0}
+.steps4 li:not([data-state=now]) .body{display:none}
+.steps4 li:not([data-state=done]) .sum{display:none}
+.field{display:grid;gap:6px}
+.field label,.label{font-size:15px;font-weight:540;color:#242424}
+.field input,.field select{font:inherit;letter-spacing:inherit;color:#000;background:#fff;border:1.5px solid #8a8a8a;border-radius:12px;min-height:52px;padding:0 16px;width:100%;max-width:440px}
+.field input:focus-visible,.field select:focus-visible{outline:3px solid #05f;outline-offset:2px;border-color:#000}
+.field input[aria-invalid=true]{border-color:#b3261e}
+.hint{font-size:14.5px;line-height:1.45;color:#575757;max-width:52ch}
+.hint code{font:500 13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:#f2f2f2;border-radius:5px;padding:1px 5px}
+.error{font-size:15.5px;line-height:1.45;color:#b3261e;font-weight:500;max-width:52ch}
+.error:empty,.hint:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn[disabled],.btn[aria-disabled=true]{background:#8a8a8a;cursor:default;transform:none}
+.btn.ghost{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #000}.btn.ghost:hover{background:#f1f1f1}
+.btn.small{min-height:44px;padding:0 16px;font-size:16px;border-radius:10px}
+.btn.danger{background:#b3261e}.btn.danger:hover{background:#8f1d17}
+.link{font-size:15.5px;color:#575757;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.link:hover{color:#000}
+.secret{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#f1f1f1;border-radius:12px;padding:10px 10px 10px 16px;max-width:560px}
+.secret code,.paste pre{font:500 15px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+.paste{background:#f1f1f1;border-radius:12px;padding:14px 16px;max-width:560px;display:grid;gap:12px}
+/* The path at the end of a command stays in one piece. */
+.paste pre span{white-space:nowrap}
+.warn{border-left:3px solid #000;padding-left:12px;font-weight:540;max-width:52ch}
+.states{list-style:none;padding:0;display:grid;gap:10px}
+.states li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;color:#8a8a8a}
+.states li::before{content:"";width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #b9b9b9;justify-self:center}
+.states li[data-on=now]{color:#000}.states li[data-on=now]::before{box-shadow:inset 0 0 0 1.5px #000;animation:pulse 1.4s ease-in-out infinite}
+.states li[data-on=done]{color:#000}.states li[data-on=done]::before{background:#000;box-shadow:none}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 5px #000}}
+.try{background:#f1f1f1;border-radius:12px;padding:14px 16px;max-width:560px}.try b{font-weight:540;display:block}
+.ws-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-top:3px solid #000;padding-top:18px}
+.ws-head h2{font-size:clamp(28px,3vw,44px);line-height:1.05;letter-spacing:-.05em;font-weight:540;overflow-wrap:anywhere}
+.counts{color:#575757;margin-top:6px}
+.agents{list-style:none;padding:0;margin-top:22px;border-top:1px solid #e0e0e0}
+.agents>li{border-bottom:1px solid #e0e0e0;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.agents b{font-weight:540;font-size:clamp(20px,1.7vw,24px);letter-spacing:-.03em;display:block;overflow-wrap:anywhere}
+.agents span{color:#575757;font-size:15.5px}
+.agents .ask{grid-column:1/-1;display:grid;gap:10px;background:#f1f1f1;border-radius:12px;padding:14px 16px}
+.agents li[data-revoked=true] b{color:#8a8a8a;text-decoration:line-through}
+.empty{color:#575757;padding:14px 0}
+.ws-actions{margin-top:22px}
+.banner{border-left:3px solid #b3261e;padding:4px 0 4px 12px;margin-bottom:18px;color:#000;max-width:56ch}
+.banner:empty{display:none}
+@media(max-width:360px){.start .btn{white-space:normal;padding-inline:14px}}
+@media(max-width:860px){.start{grid-template-columns:minmax(0,1fr)}.start .btn:not(.small){width:100%}.field input,.field select{max-width:none}.secret{grid-template-columns:minmax(0,1fr)}.agents>li{grid-template-columns:minmax(0,1fr)}}
+
+/* Who is signed in, above everything on the start page. */
+.who{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.who p{color:#575757;min-width:0}.who b{color:#000;font-weight:540;overflow-wrap:anywhere}
+
+/* The account part of the workspace view. */
+.account{margin-top:40px;border-top:3px solid #000;padding-top:18px;display:grid;gap:12px}
+.account h3{font-size:clamp(20px,1.7vw,24px);line-height:1.25;letter-spacing:-.03em;font-weight:540}
+.account b{font-weight:540}
+.methods{list-style:none;padding:0;margin:8px 0 12px;border-top:1px solid #e0e0e0}
+.methods li{border-bottom:1px solid #e0e0e0;padding:12px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.methods li>div{flex:1 1 180px}.methods b{display:block}.methods span{color:#575757;font-size:15.5px}
+
+/* The sign-in page: one narrow centred column, without header and footer. */
+.lone-logo{display:block;width:max-content;max-width:100%;margin:clamp(40px,14vh,150px) auto 0;padding:10px}
+.lone-logo svg{height:26px;width:auto;display:block}
+.login{width:100%;max-width:392px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:18px}
+.login h1{font-size:clamp(26px,7vw,32px);line-height:1.12;letter-spacing:-.045em;font-weight:540;text-align:center;white-space:normal;text-wrap:balance;margin-bottom:8px}
+.login h2{font-size:22px;line-height:1.2;letter-spacing:-.03em}
+.login [data-view]{display:grid;gap:12px;justify-items:stretch}.login [hidden]{display:none!important}
+.login>.hint{text-align:center;max-width:none}.login .banner{margin:0;max-width:none}
+.login .fine{text-align:center;text-wrap:balance}.login .provider~.vh+.fine,.login [data-agree]{margin-top:12px}
+.agree{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;font-size:16px;line-height:1.4;color:#000;text-align:left;cursor:pointer}
+.agree input{width:20px;height:20px;margin:0;accent-color:#000}.agree input:focus-visible{outline:3px solid #05f;outline-offset:2px}.agree a{text-underline-offset:3px;padding-block:4px}
+.login p[data-agree]{display:grid;gap:4px;margin:0;text-align:left;text-wrap:wrap}
+.ask-terms{display:grid;gap:10px;justify-items:start;border-top:3px solid #000;border-bottom:1px solid #ddd;padding:16px 0}
+.login .fine a{text-underline-offset:3px;display:inline-block;padding-block:2px}
+/* Both companies' marks on white, the outline and text colour of Google's light button, and equal weight for both. */
+.provider{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:8px 40px;border-radius:12px;background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #747775;font-weight:540;line-height:1.25;transition:background .16s}
+.provider svg{flex:none}
+.provider:hover{background:#f6f6f6}.provider[aria-disabled=true]{cursor:default;background:#fff}
+.provider[aria-disabled=true]:not([aria-busy=true]) span{color:#575757}
+.provider i{display:none;position:absolute;right:14px;width:16px;height:16px;border-radius:50%;border:2px solid #d0d0d0;border-top-color:#000;animation:turn .8s linear infinite}
+.provider[aria-busy=true] i{display:block}
+@keyframes turn{to{transform:rotate(1turn)}}
+
+/* A password, with the button that shows it inside the field's own outline. */
+.reveal{position:relative;max-width:440px}.reveal input{padding-right:76px}
+.reveal button{position:absolute;inset:4px 4px 4px auto;min-width:64px;border-radius:9px;font-size:15px;font-weight:540;color:#424242;background:#fff}
+.reveal button:hover{color:#000;background:#f1f1f1}.reveal button:focus-visible{outline:3px solid #05f;outline-offset:0}
+.login form[data-view]{gap:16px}.login form .hint{max-width:none}.login form .link{justify-self:center}.login [data-set-up]{justify-self:center}
+.login .field input{max-width:none}.login .reveal{max-width:none}
+/* Microsoft Edge would put its own button into the field. Alone in its rule: other browsers drop a rule whose selector they do not know. */
+input::-ms-reveal{display:none}
+/* Both ways on one page: the form below the buttons, with a line between. */
+.login[data-ways=both] [data-view=password]{border-top:1px solid #e0e0e0;padding-top:22px;margin-top:4px}
+.change{display:grid;gap:14px;background:#f1f1f1;border-radius:12px;padding:16px;margin-bottom:12px;max-width:560px}
+@media(max-width:860px){.reveal{max-width:none}}
+
+/* What to do in each agent, in the same folds as the homepage's questions. */
+.ways{max-width:560px}.ways summary{padding:14px 0;font-size:18px;letter-spacing:-.02em}.ways .label+details{margin-top:8px;border-top:1px solid #e0e0e0}
+.ways ol{padding:0 0 18px 1.3em;display:grid;gap:12px;color:#424242}.ways ol li::marker{color:#575757}
+.ways .paste{margin-top:8px;color:#000}.ways details p{padding-bottom:10px}.ways details p+.paste{margin:0 0 18px}
+.start-key{justify-self:start;text-align:left}
+
+/* The page that asks whether an agent may use a library, in the same column as signing in. */
+.connect{max-width:440px}.connect h1:focus{outline:none}.connect bdi{overflow-wrap:anywhere}
+.connect [data-view=ask]{gap:18px}.connect [data-view]>.hint{max-width:none}.connect [data-view=end]{text-align:center}
+.connect dl{border-top:1px solid #e0e0e0}
+.connect dl>div{border-bottom:1px solid #e0e0e0;padding:12px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 16px}
+.connect dt{color:#575757;font-size:15.5px}.connect dd{margin:0;font-weight:540;overflow-wrap:anywhere}.connect dd .hint{display:block;font-weight:420}
+.connect fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:4px}.connect legend{font-size:15px;font-weight:540;color:#242424;padding:0 0 4px}
+.connect fieldset label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;min-height:44px;line-height:1.4;cursor:pointer}
+.connect input[type=radio]{width:20px;height:20px;margin:1px 0 0;accent-color:#000}
+.connect input[type=radio]:focus-visible{outline:3px solid #05f;outline-offset:2px}
+.connect .caution{border-left:3px solid #000;padding-left:12px;line-height:1.45}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.connect .as{display:grid;justify-items:center}.connect .as b{font-weight:540;overflow-wrap:anywhere}.connect .as .link{margin-top:2px}
+@media(max-width:420px){.connect dl>div{grid-template-columns:minmax(0,1fr)}}
+
+/* The page that asks before anything is deleted: the same column, with lists. The answers stay in reach below a long one. */
+.approve h2{font-size:15px;line-height:1.4;letter-spacing:inherit;font-weight:540;color:#242424}
+.approve ul{list-style:none;padding:0;margin:4px 0 0;border-top:1px solid #e0e0e0}
+.approve li{border-bottom:1px solid #e0e0e0;padding:10px 0;line-height:1.4;overflow-wrap:anywhere}
+.approve li bdi{font-weight:540}.approve li span{display:block;color:#575757;font-size:15.5px}
+.approve .decide{position:sticky;bottom:0;background:#fff;border-top:1px solid #e0e0e0;padding:12px 0;margin:-12px 0;display:grid;gap:14px}.approve .answers{display:flex;flex-wrap:wrap}
+.approve .answers .btn{flex:1 0 auto;padding-inline:12px}
+
+/* The account page: the look of the page that asks, with room for a list. */
+.mine{max-width:520px}
+.mine p{max-width:none}
+.mine dd{overflow-wrap:anywhere}
+.mine .row{margin-top:10px;gap:8px 12px}
+.mine .copy:not(:empty){margin-top:12px;display:grid;gap:8px}
+.mine .copy ul{margin:0}
+.mine li a,.mine p a{text-underline-offset:3px;overflow-wrap:anywhere}
+.mine .closing,.mine [data-again]{border-top:1px solid #e0e0e0;padding-top:18px;margin-top:8px;display:grid;gap:10px;justify-items:start}
+.mine [data-again]{justify-items:stretch}.mine [data-again] form{display:grid;gap:14px}
+.mine [data-going]{display:grid;gap:18px}
+.mine h2 bdi{overflow-wrap:anywhere}
+.who.linked .link{display:inline-flex;align-items:center}.who.linked [data-signed-in-as]{flex:1 1 100%}

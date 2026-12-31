@@ -1,0 +1,141 @@
+/*
+ * The library page. The board fills the window, and everything else floats on it: white, 14 pixels of corner, a hairline and
+ * a soft shadow. It has a stylesheet of its own, so nothing of the website's is loaded with it. The canvas is in board.css.
+ */
+@import './board.css';
+@font-face{font-family:"DM Sans";src:url(../../assets/fonts/DM-Sans-variable-latin.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{background:#fff;color:#000;font:450 15px/1.4 "DM Sans",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #05f;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.library{--gap:16px;--edge:0 0 0 1px rgb(0 0 0/.1),0 6px 24px rgb(0 0 0/.1)}
+
+/* The room the bars take, which the canvas keeps free when everything is in view. */
+.canvas{position:fixed;inset:0;padding:76px 24px 84px}
+
+.float,.list,.said,.notice,.sending,.uploading{background:#fff;border-radius:14px;box-shadow:var(--edge)}
+.float{position:fixed;z-index:5;display:flex;align-items:center;gap:4px;padding:5px;white-space:nowrap}
+.float button,.black,.line-button,.red-button{min-height:38px;padding:0 13px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:540;text-decoration:none;white-space:nowrap;transition:background .12s}
+.float button:hover,.line-button:hover{background:#f1f1f1}
+.float .square,.square{width:38px;min-height:38px;padding:0;display:inline-grid;place-items:center;border-radius:10px;flex:none}
+.float .black,.black{background:#000;color:#fff}.float .black:hover,.black:hover{background:#2a2a2a}
+.line-button{background:#fff;box-shadow:inset 0 0 0 1px #c9c9c9}
+.red,.float .red{color:#b3261e}.red-button{background:#b3261e;color:#fff}.red-button:hover{background:#8f1d17}
+.red-button:disabled{background:#8a8a8a;cursor:default}
+.quiet{color:#575757;font-size:13.5px}
+svg{flex:none;display:block}
+
+.at-name{top:var(--gap);left:var(--gap);max-width:calc(100vw - 2*var(--gap))}
+.at-name .what{gap:10px;font-size:16px;font-weight:560;min-width:0}
+.what img{flex:none}.what span{overflow:hidden;text-overflow:ellipsis;max-width:min(300px,32vw)}
+.at-tools{top:var(--gap);right:var(--gap)}
+.search{display:flex;align-items:center;gap:8px;padding-left:11px;color:#575757;border-radius:10px;min-height:38px}
+.search:focus-within{outline:3px solid #05f;outline-offset:-1px;color:#000}
+.search input{width:clamp(110px,16vw,230px);border:0;background:none;outline:0;padding:0;height:38px;color:#000;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:#575757;opacity:1}
+.at-zoom{right:var(--gap);bottom:var(--gap)}
+
+/* What the browser opens above everything: lists, all of one kind. */
+.list{position:fixed;inset:auto;border:0;padding:6px;min-width:230px;max-width:min(380px,calc(100vw - 16px));max-height:min(520px,calc(100dvh - 90px));overflow-y:auto;overscroll-behavior:contain;color:inherit}
+#places{min-width:320px;top:calc(var(--gap) + 56px);left:var(--gap)}#more{top:calc(var(--gap) + 56px);right:var(--gap)}
+.list .line{display:flex;width:100%;min-height:38px;padding:7px 11px;border-radius:9px;align-items:center;justify-content:space-between;gap:16px;text-align:left;text-decoration:none;font-weight:480;white-space:normal;overflow-wrap:anywhere}
+.list .line:hover{background:#f1f1f1}.list .line[aria-current]{background:#000;color:#fff}
+#places .line{justify-content:flex-start;gap:10px}
+.line i{font-style:normal;opacity:.65;font-variant-numeric:tabular-nums}
+.list button,.list a{white-space:normal}
+.project{display:flex;align-items:center}.project>.line{flex:1;min-width:0}.project>span{display:flex}
+.project span>button{min-height:38px;padding:0 8px;color:#575757;font-size:13.5px;font-weight:450;border-radius:9px}
+.project span>button:hover{color:#000;text-decoration:underline}
+/* Their place is kept, so a press on the name is never a press on one of them. */
+@media(hover:hover){.project>span{opacity:0}.project:is(:hover,:focus-within)>span{opacity:1}}
+.list [data-libraries]:not(:empty){border-top:1px solid #e4e4e4;margin-top:6px;padding-top:6px}.list .quiet{padding:6px 11px 2px}
+.list form{display:flex;flex-wrap:wrap;gap:6px;padding:4px}
+.list input{flex:1;min-width:0;height:38px;border:1.5px solid #8a8a8a;border-radius:9px;padding:0 11px;background:#fff}
+.list form button{min-height:38px;padding:0 13px;border-radius:9px;background:#000;color:#fff;font-weight:540}
+.wrong{color:#b3261e;flex-basis:100%}.wrong:empty{display:none}
+
+/* The middle of the lower edge: what was just done, what did not arrive, and the row to sort by or what is chosen. */
+.foot{position:fixed;z-index:6;left:0;right:0;bottom:var(--gap);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.foot>*{pointer-events:auto}.foot>:is([data-through],.uploading){pointer-events:none}.foot .float{position:static}
+.said{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 15px;min-height:46px;max-width:min(560px,calc(100vw - 32px));background:#000;color:#fff;overflow-wrap:anywhere}
+.said span{padding-right:8px}.said button{min-height:30px;padding:0 11px;border-radius:8px;background:#fff;color:#000;font-weight:540}
+.at-sort,.at-picked{max-width:calc(100vw - 2*190px);overflow-x:auto;scrollbar-width:none}
+.at-sort button{padding:0 var(--side,13px)}
+.at-sort>span{color:#575757;padding:0 6px 0 10px}
+.at-sort button[aria-pressed=true]{background:#000;color:#fff}
+.at-picked{max-width:calc(100vw - 32px)}.at-picked b{padding:0 8px 0 11px;font-weight:560}
+.sending{list-style:none;padding:6px;max-width:min(560px,calc(100vw - 32px));max-height:34vh;overflow-y:auto}
+.sending li{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px}.sending span{flex:1;min-width:0;overflow-wrap:anywhere}.sending bdi{font-weight:560}
+.sending .square{font-size:21px;font-weight:400}
+.sending button{min-height:36px;padding:0 11px;border-radius:9px;font-weight:540}.sending button:hover{background:#f1f1f1}
+.uploading{padding:12px 16px;max-width:min(560px,calc(100vw - 32px));overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.notice{position:fixed;z-index:7;top:calc(var(--gap) + 58px);left:50%;translate:-50%;padding:10px 15px;max-width:min(520px,calc(100vw - 32px));width:max-content}
+/* Beside what is being looked at, never in front of a question or a file up close. */
+.ask-terms{position:fixed;z-index:6;top:calc(var(--gap) + 58px);right:var(--gap);width:min(340px,calc(100vw - 20px));display:flex;flex-wrap:wrap;gap:8px;padding:16px;background:#fff;border-radius:14px;box-shadow:var(--edge)}
+.ask-terms p{width:100%}.ask-terms .error{color:#b3261e}.ask-terms .error:empty{display:none}
+.agree{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;min-height:38px;width:100%;cursor:pointer}.agree input{width:20px;height:20px;margin:0;accent-color:#000}
+.ask-terms button{min-height:38px;padding:0 13px;border-radius:10px;font-weight:540;box-shadow:inset 0 0 0 1px #c9c9c9}.ask-terms button:hover{background:#f1f1f1}
+.label-these{min-height:30px;padding:0 10px;border-radius:9px;font-size:13.5px}
+.oldest{position:fixed;z-index:4;left:var(--gap);bottom:var(--gap);max-width:170px;padding:8px 11px;background:#fff;border-radius:11px;box-shadow:var(--edge)}
+.oldest:empty{display:none}
+
+.empty{position:fixed;z-index:2;inset:76px 24px 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;pointer-events:none}
+.empty>*{pointer-events:auto;max-width:44ch}
+.empty .large{font-size:clamp(26px,3.4vw,44px);line-height:1.08;letter-spacing:-.045em;font-weight:540;max-width:18ch;text-wrap:balance;overflow-wrap:anywhere}
+
+/* One file up close. The picture takes what the facts leave. */
+.close-up{position:fixed;inset:0;z-index:5;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,352px)}
+/* What was just done stays in sight, and the rows for the board do not. */
+.library:has(.close-up:not([hidden],[data-leaving])) .foot .float{visibility:hidden}
+.close-up[data-leaving]{pointer-events:none}.close-up[data-leaving] :is(.facts,.cross){visibility:hidden}
+.picture{container-type:size;display:grid;place-items:center;margin:28px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:#f1f1f1;aspect-ratio:var(--ratio,1.5);width:min(100cqw,100cqh*var(--ratio,1.5))}
+.frame>:is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame.audio{width:min(100cqw,460px);aspect-ratio:auto;padding:28px}.frame audio{display:block;width:100%}
+.frame>p{padding:24px}
+.cross{position:absolute;top:var(--gap);left:var(--gap);z-index:1;background:#fff;box-shadow:var(--edge)}
+.facts{overflow-y:auto;border-left:1px solid #e4e4e4;padding:26px 24px 40px;display:grid;gap:20px;align-content:start}
+.name{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.name code{font:500 13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere;padding-top:9px}
+.about{display:grid;gap:14px}.description{font-size:19px;line-height:1.32;letter-spacing:-.02em;font-weight:500;overflow-wrap:anywhere}
+.about dl{display:grid;border-top:1px solid #e4e4e4}.about dl>div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid #e4e4e4}
+.about dt{color:#575757}.about dd{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;overflow-wrap:anywhere;min-width:0}.about dd>span{min-width:0}
+.about dd b{font-weight:560;font-size:12.5px;background:#000;color:#fff;border-radius:6px;padding:2px 7px;margin-left:7px;white-space:nowrap}
+.does{display:flex;flex-wrap:wrap;gap:8px}
+
+.ask{margin:auto;border:0;border-radius:18px;padding:24px;width:min(440px,calc(100vw - 32px));box-shadow:0 24px 80px rgb(0 0 0/.28);color:inherit}
+.ask::backdrop{background:rgb(255 255 255/.72)}
+.ask h2{font-size:23px;line-height:1.15;letter-spacing:-.035em;font-weight:560;text-wrap:balance;overflow-wrap:anywhere}
+.ask p{margin-top:10px;color:#424242;overflow-wrap:anywhere}.answers{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:22px}
+
+/* Where the row to sort by and the corners would meet, the corners go above it. */
+@media(max-width:1100px){.at-sort{max-width:calc(100vw - 32px)}.at-zoom,.oldest{bottom:calc(var(--gap) + 58px)}}
+
+/* A phone: looking and uploading. The page scrolls, the name and the menu are on top, the row is at the bottom. */
+@media(max-width:700px){
+.library{--gap:10px}
+.canvas{--board-top:112px;position:relative;inset:auto;padding:124px 10px 150px;min-height:100dvh;height:auto}
+.at-tools{left:var(--gap);top:calc(var(--gap) + 54px)}
+.at-tools .search{flex:1}.at-tools .search input{width:100%;font-size:16px}
+.at-tools>.square{position:fixed;top:var(--gap);right:var(--gap);width:48px;min-height:48px;border-radius:14px;background:#fff;box-shadow:var(--edge)}
+.at-name{max-width:calc(100vw - 78px)}.what span{max-width:100%}
+.at-tools .black{position:fixed;right:var(--gap);bottom:calc(var(--gap) + 60px);width:56px;height:56px;border-radius:50%;padding:0;box-shadow:0 6px 20px rgb(0 0 0/.3)}
+.at-tools .black span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.at-zoom{display:none}
+.at-sort,.at-picked{max-width:calc(100vw - 20px)}
+.oldest{bottom:calc(var(--gap) + 64px);max-width:calc(100vw - 100px)}
+.foot{gap:8px}
+/* Beside the round button to upload, never under or over it. */
+.said,.sending,.uploading{max-width:calc(100vw - 92px);align-self:flex-start;margin-left:var(--gap)}
+.notice{top:118px}.ask-terms{top:118px;right:10px}.notice:not([hidden])~.ask-terms{top:220px}
+.empty{inset:124px 16px 140px}
+.list input{font-size:16px}
+.close-up{display:block;overflow-y:auto}
+.picture{margin:0;height:62dvh}.frame{border-radius:0}.cross{position:fixed}
+.facts{border:0;overflow:visible;padding:18px 16px 90px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

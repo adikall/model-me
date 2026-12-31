@@ -1,0 +1,93 @@
+name: CI
+
+# Verification only. This workflow uses no secrets, deploys nothing and runs on
+# GitHub-hosted runners.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, typecheck, tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Clean install from the lockfile
+        run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests (both transports, contract)
+        run: npm run test:unit
+      - name: Contract file is up to date
+        run: npm run contract:check
+      - name: Documentation links resolve
+        run: npm run links:check
+      - name: Integration tests against a disposable PostgreSQL (the image Compose runs)
+        run: npm run test:pg
+      - name: Private object store against a disposable S3-compatible server
+        run: npm run test:s3
+      - run: npm run build
+
+  compose-smoke:
+    name: Clean Compose smoke and acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Clean install from the lockfile
+        run: npm ci
+      - name: Build image, start from nothing, migrate, both transports, outage, restart
+        run: npm run smoke:compose
+      - name: The same behind reverse-proxy hosts that exclude loopback
+        run: npm run smoke:compose:proxy
+      - name: A browser for the acceptance walk-through
+        working-directory: web
+        run: npm ci && npx playwright install --with-deps --only-shell chromium
+      - name: Acceptance on a clean install (the first time in a browser, an agent that signs in, agents with keys, real files, isolation, revocation)
+        run: npm run acceptance:compose
+        env:
+          MODEL_ME_ACCEPTANCE_BROWSER: "1"
+
+  web:
+    name: The pages an installation serves (web/)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Clean install from its own lockfile
+        run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:installed
+      - run: npm run test:unit
+      # The browser tests of these pages are npm run test:installed. In CI only the walk-through on Compose runs, in the job above.

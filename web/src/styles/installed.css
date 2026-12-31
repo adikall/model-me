@@ -1,0 +1,3 @@
+/* What the pages of an installation need: everything but the top bar, which none of them has, and the pricing page. */
+@import './landing.css';
+@import './start.css';

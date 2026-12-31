@@ -1,0 +1,25 @@
+{
+  "name": "model-me-web",
+  "version": "0.1.0",
+  "description": "The pages a Model Me installation serves itself: sign in, start, connect and approve.",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build:installed": "node scripts/build.ts --installed",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run test:unit",
+    "test:unit": "node --test --test-reporter=spec \"tests/unit/**/*.test.ts\"",
+    "test:installed": "../scripts/with-test-postgres.sh playwright test -c playwright.installed.config.ts",
+    "check": "npm run typecheck && npm run build:installed && npm run test:unit && npm run test:installed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

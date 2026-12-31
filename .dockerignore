@@ -1,0 +1,22 @@
+.git
+.github
+node_modules
+dist
+.local
+.env
+.env.*
+test
+docs
+pages
+# Of the website only what its sign-in, start and connect pages are built from.
+web/*
+!web/package.json
+!web/package-lock.json
+!web/src
+!web/scripts
+!web/vercel.ts
+!web/assets
+web/assets/study
+*.md
+# The guidance the service gives to agents.
+!SKILL.md

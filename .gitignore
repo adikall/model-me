@@ -1,0 +1,8 @@
+node_modules/
+dist/
+/pages/
+.local/
+.env
+.env.*
+*.log
+coverage/

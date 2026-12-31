@@ -1,0 +1,87 @@
+/*
+ * The canvas of the board (src/client/board). White ground, black type, and no colour but that of the pictures and their tints.
+ * Measures inside .board-world grow and shrink with the zoom: --z takes that back for what has to be read, and --s does for the main photo.
+ */
+.board{position:relative;overflow:clip;height:100%;background:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:15px;line-height:1.3}
+.board-panning,.board-dragging,.board-dragging *{cursor:grabbing!important}
+.board-world,.board-names{position:absolute;left:0;top:0}
+.board-world{transform-origin:0 0;--z:1}
+.board-names{z-index:2}
+
+.board-floor{position:absolute;background:#fff;pointer-events:none}
+.board-floor[hidden]{display:none}
+.board-area{position:absolute;left:0;top:0;border-radius:26px;transition:transform .45s cubic-bezier(.22,.8,.2,1),width .45s cubic-bezier(.22,.8,.2,1),height .45s cubic-bezier(.22,.8,.2,1),filter .15s;animation:board-come .35s .12s backwards}
+.board-there{animation:none}
+.board-target{box-shadow:inset 0 0 0 calc(2.5px*var(--z)) #000;filter:saturate(1.5) brightness(.97)}
+.board-leaving{opacity:0;transition:opacity .2s;pointer-events:none}
+@keyframes board-come{from{opacity:0}}
+
+.board-place{position:absolute;left:0;top:0;pointer-events:none}
+.board-coming{animation:board-come .35s .12s backwards}
+.board-coming.board-leaving{animation:none}
+.board-head{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;width:max-content;cursor:default}
+.board-head>:not(.board-name){flex:none;white-space:nowrap}
+.board-head>[hidden]{display:none}
+.board-name{display:flex;gap:.4em;min-width:0;max-width:420px;padding:3px 9px;border-radius:9px;font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.03em;white-space:nowrap;cursor:zoom-in}
+.board-name b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.board-name i{font-style:normal;font-weight:450;color:#575757}
+.board-name:not(.board-over){background:none!important}
+.board-over{box-shadow:0 0 0 1px rgb(0 0 0/.06),0 2px 10px rgb(0 0 0/.08)}
+/* Tab still gets there. Beside the window and not only unseen, thousands of them cost nothing when something moves. */
+.board-away{left:-9999px}
+
+.board-file{position:absolute;left:0;top:0;transform-origin:0 0;--s:1}
+.board-fly{transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+/* What flies is a layer of its own. Between the others it would cut them in two, and those above it have no floor (stage.ts) to be joined on. */
+.board-many-areas .board-fly{z-index:1}
+.board-file button{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:calc(9px*var(--s));background-color:#e9e9e9;cursor:pointer;transition:transform .16s cubic-bezier(.22,.8,.2,1),box-shadow .16s}
+/* Far out a corner is one or two pixels of the screen. Cutting it out of 2,000 pictures takes the browser 30 ms in every frame that moves. */
+.board-far .board-file button{overflow:visible;border-radius:0}
+.board-file img{display:block;width:100%;height:100%;object-fit:cover}
+.board-file:hover{z-index:1}
+.board-file:hover button{transform:translateY(-2px) scale(1.015);box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.board-file button:focus-visible{outline:calc(3px*var(--z)*var(--s)) solid #05f;outline-offset:calc(2px*var(--z)*var(--s));border-radius:calc(9px*var(--s))}
+.board-chosen button{box-shadow:0 0 0 calc(2px*var(--z)*var(--s)) #fff,0 0 0 calc(4.5px*var(--z)*var(--s)) #000}
+.board-chosen:hover button{box-shadow:0 0 0 calc(2px*var(--z)*var(--s)) #fff,0 0 0 calc(4.5px*var(--z)*var(--s)) #000,0 8px 24px rgb(0 0 0/.18)}
+.board-held{pointer-events:none}
+.board-held button,.board-held.board-chosen button{overflow:visible;box-shadow:0 14px 40px rgb(0 0 0/.3)}
+.board-held img{border-radius:inherit}
+.board-waiting{opacity:.3}
+
+.board-length,.board-failed>*,.board-many{position:absolute;font-size:calc(12px*var(--z)*var(--s));line-height:1.35;font-weight:560;letter-spacing:0;font-variant-numeric:tabular-nums;border-radius:.5em;padding:.1em .5em;color:#fff;background:rgb(0 0 0/.62)}
+.board-length{left:.6em;bottom:.6em}
+.board-far .board-length{display:none}
+.board-many{right:-.8em;top:-.8em;background:#000;border-radius:1em;font-size:calc(14px*var(--z)*var(--s))}
+.board-voice{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(10px*var(--z)*var(--s));text-align:left;background:#fff;color:#000;font-size:calc(13px*var(--z)*var(--s));line-height:1.25}
+.board-far .board-voice b{visibility:hidden}
+.board-voice b{font-weight:560;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.board-sound{display:flex;align-items:center;gap:.4em;color:#575757;font-variant-numeric:tabular-nums}
+.board-sound svg{width:1.7em;height:1.7em;flex:none;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round}
+.board-busy{position:absolute;left:10%;right:10%;bottom:10%;height:4px;border-radius:2px;overflow:hidden;background:rgb(255 255 255/.55)}
+.board-busy i{display:block;height:100%;background:#000;transform-origin:0 0;transition:transform .3s linear}
+.board-failed{position:absolute;inset:0;container-type:inline-size;font-size:calc(12px*var(--z)*var(--s));letter-spacing:0}
+.board-failed>*{left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-style:normal}
+.board-failed i{display:none;width:1.7em;padding:.15em 0;border-radius:1em;text-align:center;font-weight:700}
+@container (max-width:8.5em){.board-failed b{display:none}.board-failed i{display:block}}
+.board-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.board-playing{opacity:1}
+.board-whole img,.board-whole .board-film{object-fit:contain}
+
+.board-tag{position:absolute;left:0;top:0;z-index:4;pointer-events:none}
+.board-tag[hidden],.board-copy[hidden]{display:none}
+.board-called{position:absolute;left:0;top:0;padding:4px 9px;border-radius:9px;background:rgb(255 255 255/.94);box-shadow:0 0 0 1px rgb(0 0 0/.07),0 2px 10px rgb(0 0 0/.12);font-size:13px;font-weight:420;line-height:18px;letter-spacing:0;white-space:nowrap}
+.board-copy{position:absolute;left:0;top:0;pointer-events:auto;display:grid;place-items:center;border-radius:8px;background:#000;color:#fff;box-shadow:0 0 0 1px rgb(255 255 255/.5)}
+.board-copy svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.board-copy path+path,.board-copied path:first-child{display:none}
+.board-copied path+path{display:inline;stroke-width:2;stroke-linecap:round}
+.board-copy:hover{background:#242424}
+.board-sign{position:absolute;left:0;top:0;z-index:5;padding:7px 12px;border-radius:10px;background:#000;color:#fff;font-size:14px;font-weight:560;white-space:nowrap;pointer-events:none}
+.board-sign:empty{display:none}
+.board-frame{position:absolute;left:0;top:0;z-index:3;border:1.5px solid #000;border-radius:6px;background:rgb(0 0 0/.05);pointer-events:none}
+
+/* On a phone the page scrolls, and a name stays at its top while its area goes by. */
+.board-phone{position:relative;inset:auto;cursor:auto;touch-action:auto}
+.board-phone .board-away{left:0;opacity:0;pointer-events:none}
+.board-phone .board-head{position:sticky;top:calc(var(--board-top,0px) + 6px);margin:8px 0 0 4px;width:fit-content;max-width:calc(100% - 8px)}
+
+@media (prefers-reduced-motion:reduce){.board-area,.board-coming,.board-fly,.board-leaving,.board-file button,.board-busy i{transition:none;animation:none}}

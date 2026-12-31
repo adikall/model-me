@@ -1,0 +1,7 @@
+#!/bin/sh
+# The Model Me file command, run straight from this checkout. Needs Node 24 and nothing else:
+# no install and no build. Put this directory on your PATH, or call the script by its path.
+#
+#   MODEL_ME_URL=http://127.0.0.1:8787 MODEL_ME_KEY=... bin/model-me-file upload ./photo.jpg
+here="$(cd "$(dirname "$0")" && pwd -P)"
+exec node "$here/../src/cli/file.ts" "$@"

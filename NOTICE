@@ -1,0 +1,45 @@
+Model Me
+Copyright (C) 2026 the Model Me authors
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+version 3 of the GNU Affero General Public License as published by the Free Software
+Foundation. It comes without any warranty. The whole license is in the file LICENSE.
+
+The Model Me name and logo are not covered by the license. They are in web/assets/brand and
+at the top of the pages. You may keep them in an unchanged copy. If you give others a
+changed version, give it a name and a logo of its own.
+
+This copy also holds work of others, under their own licenses:
+
+DM Sans, web/assets/fonts/DM-Sans-variable-latin.woff2
+  Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+  SIL Open Font License 1.1, in web/assets/fonts/DM-Sans-OFL.txt
+
+The list of common passwords in src/auth/common-passwords.ts
+  Made from SecLists (https://github.com/danielmiessler/SecLists), under the MIT License:
+
+  Copyright (c) 2018 Daniel Miessler
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The marks of Google and GitHub on the two sign-in buttons, in web/src/site/pages.ts, belong to
+Google and GitHub. They only say where a button leads.
+
+The pictures, videos and sound in test/fixtures/media are test patterns made for the tests.
+They show nobody.

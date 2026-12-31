@@ -1,0 +1,60 @@
+# Backups for a Compose installation (docs/operations/backup.md). Used beside compose.yaml:
+#
+#   (umask 077 && openssl rand -base64 32 > .local/secrets/backup_key) && chmod 644 .local/secrets/backup_key
+#   export COMPOSE_FILE=compose.yaml:compose.backup.yaml MODEL_ME_BACKUP_DIR=/mnt/second-disk/model-me
+#   docker compose up -d --build --wait          # from now on every removal is written down there
+#   docker compose run --rm backup create        # put this line into cron, once a day
+#
+# Keep a copy of backup_key somewhere else: without it nobody can read the backups.
+# The folder has to exist, on another disk than the data, and belong to user 1000, as the service does.
+
+x-backup: &backup-env
+  BACKUP_STORE: folder
+  BACKUP_FOLDER: /var/lib/model-me/backups
+  BACKUP_KEY_FILE: /run/secrets/backup_key
+  BACKUP_KEEP_DAYS: ${MODEL_ME_BACKUP_KEEP_DAYS:-28}
+
+services:
+  app:
+    environment:
+      <<: *backup-env
+    secrets:
+      - backup_key
+    volumes:
+      - ${MODEL_ME_BACKUP_DIR:?name the folder for the backups}:/var/lib/model-me/backups
+
+  # One command at a time: create, list, check, restore or new-place. Never started by `up`.
+  backup:
+    image: model-me-core:local
+    pull_policy: never
+    profiles: ["backup"]
+    entrypoint: ["node", "dist/cli/backup.js"]
+    environment:
+      <<: *backup-env
+      DB_HOST: db
+      DB_NAME: modelme
+      DB_USER: modelme
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      DB_APP_PASSWORD_FILE: /run/secrets/db_app_password
+    secrets:
+      - db_password
+      - db_app_password
+      - backup_key
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media-data:/var/lib/model-me/media
+      - ${MODEL_ME_BACKUP_DIR:?name the folder for the backups}:/var/lib/model-me/backups
+    networks:
+      - backend
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+secrets:
+  backup_key:
+    file: ${MODEL_ME_SECRETS_DIR:-./.local/secrets}/backup_key

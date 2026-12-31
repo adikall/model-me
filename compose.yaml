@@ -1,0 +1,188 @@
+# Model Me Community: the app and its database on one machine.
+#
+#   npm run local:init        # once: creates the password and secret files under .local/
+#   docker compose up -d --build --wait
+#   docker compose exec app node dist/cli/setup-code.js    # prints a link: open it in a browser
+#
+# The link opens http://127.0.0.1:8787/login, where you choose an email address and a password.
+# If you lose the password, the same command prints a link that sets a new one.
+#
+# Nothing here needs a vendor account, and nothing calls out unless you configure it below. The only published port is
+# bound to loopback. To serve other machines, put your own TLS reverse proxy in front and
+# name the public host(s):
+#
+#   MODEL_ME_ALLOWED_HOSTS=models.example.com docker compose up -d --build --wait
+#
+# Requests must then carry that Host; loopback names are refused unless you list them too.
+# Tell the service its own public address as well, so the agent address it hands out is right:
+#
+#   MODEL_ME_PUBLIC_URL=https://models.example.com
+#
+# The owner's browser must be on that same address, or on one named exactly (scheme, host
+# and port) in MODEL_ME_BROWSER_ORIGINS; the pages are served here only while this address is the first of them. Forwarded client addresses are ignored unless
+# MODEL_ME_TRUSTED_PROXY_HOPS says how many proxies of yours are in front.
+#
+# Error reports to Sentry and usage counts to PostHog are off, and the service then calls
+# nobody. To turn one on, set MODEL_ME_SENTRY_DSN or MODEL_ME_POSTHOG_KEY; README, Monitoring,
+# says what is sent.
+#
+# Sign-in with Google or GitHub is off too; README, Sign-in with Google or GitHub, says how to turn it on.
+# Email and password is then off, unless MODEL_ME_PASSWORD_SIGN_IN is on.
+#
+# The database has two roles. `migrate` connects as the owner and creates the schema; the
+# running `app` gets only the password of a restricted role that cannot bypass row level
+# security, and never sees the owner's.
+name: model-me
+
+x-app: &app
+  image: model-me-core:local
+  # Built once, by the `app` service below; `migrate` reuses the same local image.
+  pull_policy: never
+  environment: &app-env
+    MODEL_ME_EDITION: community
+    DB_HOST: db
+    DB_NAME: modelme
+    DB_APP_PASSWORD_FILE: /run/secrets/db_app_password
+  networks:
+    - backend
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    environment:
+      POSTGRES_DB: modelme
+      POSTGRES_USER: modelme
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - backend
+    # No ports: the database is reachable only from the app over the internal network.
+    healthcheck:
+      # TCP on purpose: during first-time initialisation PostgreSQL listens on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "modelme", "-d", "modelme"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # The explicit migration step. It runs to completion before the app starts, and again
+  # (as a no-op) on every `up`. The app itself never changes the schema.
+  migrate:
+    <<: *app
+    command: ["node", "dist/cli/migrate.js", "up"]
+    environment:
+      <<: *app-env
+      DB_USER: modelme
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+      - db_app_password
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    <<: *app
+    build: .
+    pull_policy: build
+    environment:
+      <<: *app-env
+      ALLOWED_HOSTS: ${MODEL_ME_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Empty means "the same names as ALLOWED_HOSTS".
+      ALLOWED_ORIGINS: ${MODEL_ME_ALLOWED_ORIGINS:-}
+      AUTH_SECRET_FILE: /run/secrets/auth_secret
+      # The address agents and the file command use. Handed out as mcpUrl with each new key.
+      PUBLIC_URL: ${MODEL_ME_PUBLIC_URL:-http://127.0.0.1:${MODEL_ME_PORT:-8787}}
+      # Where the owner's browser is: exact origins. Empty means the public address above
+      # (and, when that is 127.0.0.1, the same port on localhost).
+      BROWSER_ORIGINS: ${MODEL_ME_BROWSER_ORIGINS:-}
+      TRUSTED_PROXY_HOPS: ${MODEL_ME_TRUSTED_PROXY_HOPS:-0}
+      BROWSER_PROXY_HOPS: ${MODEL_ME_BROWSER_PROXY_HOPS:-0}
+      # Optional, and off while empty: sign-in with Google or GitHub instead of email and password.
+      # Both settings of a provider turn it on, and then the invited addresses are required.
+      GOOGLE_CLIENT_ID: ${MODEL_ME_GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${MODEL_ME_GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${MODEL_ME_GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${MODEL_ME_GITHUB_CLIENT_SECRET:-}
+      SIGN_IN_EMAILS: ${MODEL_ME_SIGN_IN_EMAILS:-}
+      # `on` lets people delete a workspace and close their account on /account. Off while empty.
+      ACCOUNT_PAGE: ${MODEL_ME_ACCOUNT_PAGE:-}
+      # `open` lets anybody with a Google or GitHub account make one here; `invitation` is the default. Open needs
+      # ACCOUNT_PAGE and all four below: the version and the two https addresses of what people agree to, and who they can write to.
+      SIGN_UP: ${MODEL_ME_SIGN_UP:-}
+      TERMS_VERSION: ${MODEL_ME_TERMS_VERSION:-}
+      TERMS_URL: ${MODEL_ME_TERMS_URL:-}
+      PRIVACY_URL: ${MODEL_ME_PRIVACY_URL:-}
+      SUPPORT_EMAIL: ${MODEL_ME_SUPPORT_EMAIL:-}
+      # `on` asks people who had an account before, once, to agree to the same texts. Needs the version and both addresses.
+      ASK_TERMS: ${MODEL_ME_ASK_TERMS:-}
+      # `on` keeps email and password beside a provider. Without a provider it is always on.
+      PASSWORD_SIGN_IN: ${MODEL_ME_PASSWORD_SIGN_IN:-}
+      # A safeguard, not a quota: how often one agent may call in a minute, and its workspace three times that.
+      AGENT_CALLS_PER_MINUTE: ${MODEL_ME_AGENT_CALLS_PER_MINUTE:-1000}
+      # PROVISIONAL default: 2 GB per file.
+      MAX_UPLOAD_BYTES: ${MODEL_ME_MAX_UPLOAD_BYTES:-2147483648}
+      # Optional, and off while empty. SENTRY_DSN: error reports, for example
+      # https://<public key>@<organization>.ingest.us.sentry.io/<project>.
+      SENTRY_DSN: ${MODEL_ME_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${MODEL_ME_SENTRY_ENVIRONMENT:-}
+      SENTRY_RELEASE: ${MODEL_ME_SENTRY_RELEASE:-}
+      # POSTHOG_KEY: usage counts, with the project's own key (phc_…).
+      # POSTHOG_HOST: https://us.i.posthog.com while empty.
+      POSTHOG_KEY: ${MODEL_ME_POSTHOG_KEY:-}
+      POSTHOG_HOST: ${MODEL_ME_POSTHOG_HOST:-}
+    secrets:
+      - db_app_password
+      - auth_secret
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${MODEL_ME_PORT:-8787}:8787"
+    volumes:
+      - media-data:/var/lib/model-me/media
+    networks:
+      - backend
+      - edge
+    tmpfs:
+      - /tmp
+    healthcheck:
+      # Asks its own /readyz over loopback, sending the first ALLOWED_HOSTS name as Host, so
+      # it keeps working when MODEL_ME_ALLOWED_HOSTS names only your public host.
+      test: ["CMD", "node", "dist/cli/healthcheck.js"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+networks:
+  # Internal: no route out. The database lives only here.
+  backend:
+    internal: true
+  # Lets Docker publish the app's loopback port.
+  edge: {}
+
+secrets:
+  db_password:
+    file: ${MODEL_ME_SECRETS_DIR:-./.local/secrets}/db_password
+  db_app_password:
+    file: ${MODEL_ME_SECRETS_DIR:-./.local/secrets}/db_app_password
+  auth_secret:
+    file: ${MODEL_ME_SECRETS_DIR:-./.local/secrets}/auth_secret
+
+volumes:
+  db-data:
+  media-data:
